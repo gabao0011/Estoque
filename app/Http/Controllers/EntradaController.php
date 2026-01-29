@@ -27,17 +27,24 @@ class EntradaController extends Controller
     }
     public function index()
     {
-        $entradas = Entrada::all();
+        $entradas = Entrada::all(); 
 
         return response()->json($entradas);
     }
     public function delete($id)
     {
-        $produto = Produto::find($id); 
-        if ($produto == null) {
-            return response()->json(['erro' => 'Tarefa não encontrada']);
+        $entrada = Entrada::find($id); 
+        if ($entrada == null) {
+            return response()->json(['erro' => 'Entrada não encontrada']);
         }
-        $produto->delete();
-        return response()->json($produto);
+        $produto = Produto::find($entrada->id_produto);
+        if ($produto == null) {
+            return response()->json(['erro' => 'Produto não encontrado']);
+        }
+        $produto->quantidade_estoque -= $entrada->quantidade;
+        $produto->update();
+        
+        $entrada->delete();
+        return response()->json($entrada);
     }
 }
