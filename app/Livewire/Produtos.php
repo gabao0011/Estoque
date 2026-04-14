@@ -77,7 +77,7 @@ class Produtos extends Component
         $this->validate();
 
         if ($this->editandoId) {
-            $produto = Produto::find($this->editandoId);
+            $produto = Produto::findOrFail($this->editandoId);
             $produto->update([
                 'nome' => $this->nome,
                 'descricao' => $this->descricao,

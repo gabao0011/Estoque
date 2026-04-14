@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\Movimentacao;
 use App\Models\Produto;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 
 class GestaoEstoque extends Component
@@ -65,19 +66,26 @@ class GestaoEstoque extends Component
 
                 return;
             }
-            $produto->quantidade -= $qtd;
-        } else {
-            $produto->quantidade += $qtd;
         }
 
-        $produto->save();
+        DB::transaction(function () use ($produto, $qtd) {
+            if ($this->tipo === 'saida') {
+                $produto->quantidade -= $qtd;
+            } else {
+                $produto->quantidade += $qtd;
+            }
 
-        Movimentacao::create([
-            'tipo' => $this->tipo,
-            'quantidade' => $qtd,
-            'data' => $this->data,
-            'id_produto' => $produto->id_produto,
-        ]);
+            $produto->save();
+
+            Movimentacao::create([
+                'tipo' => $this->tipo,
+                'quantidade' => $qtd,
+                'data' => $this->data,
+                'id_produto' => $produto->id_produto,
+            ]);
+        });
+
+        $produto->refresh();
 
         if ($produto->estoqueAbaixoMinimo()) {
             $this->alerta = 'Estoque abaixo do mínimo!';
