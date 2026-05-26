@@ -84,13 +84,13 @@
                         <p class="text-secondary mb-0">Gerencie entradas, saídas e aprovações de estoque</p>
                     </div>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-success rounded-pill px-3">
+                        <button class="btn btn-success rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalEntrada">
                             <i class="bi bi-plus-circle me-1"></i> Entrada
                         </button>
-                        <button class="btn btn-warning rounded-pill px-3 text-white">
+                        <button class="btn btn-warning rounded-pill px-3 text-white" data-bs-toggle="modal" data-bs-target="#modalSaida">
                             <i class="bi bi-dash-circle me-1"></i> Saída
                         </button>
-                        <button class="btn btn-outline-secondary rounded-pill px-3">
+                        <button class="btn btn-outline-secondary rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#modalNovoItem">
                             <i class="bi bi-plus me-1"></i> Novo Item
                         </button>
                     </div>
@@ -102,7 +102,7 @@
                         <div class="card bg-body-tertiary border-0 border-start border-primary border-4">
                             <div class="card-body py-3">
                                 <small class="text-secondary">Itens em Estoque</small>
-                                <h2 class="fw-bold text-white mb-0">8</h2>
+                                <h2 id="cardTotal" class="fw-bold text-white mb-0">8</h2>
                             </div>
                         </div>
                     </div>
@@ -110,7 +110,7 @@
                         <div class="card bg-body-tertiary border-0 border-start border-warning border-4">
                             <div class="card-body py-3">
                                 <small class="text-secondary">Pendentes</small>
-                                <h2 class="fw-bold text-warning mb-0">2</h2>
+                                <h2 id="cardPendentes" class="fw-bold text-warning mb-0">2</h2>
                             </div>
                         </div>
                     </div>
@@ -118,7 +118,7 @@
                         <div class="card bg-body-tertiary border-0 border-start border-success border-4">
                             <div class="card-body py-3">
                                 <small class="text-secondary">Entradas (mês)</small>
-                                <h2 class="fw-bold text-success mb-0">1</h2>
+                                <h2 id="cardEntradas" class="fw-bold text-success mb-0">1</h2>
                             </div>
                         </div>
                     </div>
@@ -126,137 +126,607 @@
                         <div class="card bg-body-tertiary border-0 border-start border-danger border-4">
                             <div class="card-body py-3">
                                 <small class="text-secondary">Saídas (mês)</small>
-                                <h2 class="fw-bold text-danger mb-0">2</h2>
+                                <h2 id="cardSaidas" class="fw-bold text-danger mb-0">2</h2>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Alert Banner -->
-                <div class="alert alert-warning bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center mb-4">
+                <div id="alertPendentes" class="alert alert-warning bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center mb-4">
                     <div>
                         <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>
-                        <span class="text-warning">2 solicitações aguardando aprovação</span>
+                        <span class="text-warning"><span id="alertCount">2</span> solicitações aguardando aprovação</span>
                     </div>
-                    <a href="#" class="text-primary fw-semibold text-decoration-none">Ver solicitações</a>
+                    <a href="#" class="text-primary fw-semibold text-decoration-none" data-bs-toggle="modal" data-bs-target="#modalSolicitacoes">Ver solicitações</a>
                 </div>
 
                 <!-- Tabs -->
-                <ul class="nav nav-pills bg-body-tertiary rounded-3 d-inline-flex p-1 mb-4">
+                <ul class="nav nav-pills bg-body-tertiary rounded-3 d-inline-flex p-1 mb-4" id="tabEstoque">
                     <li class="nav-item">
-                        <a class="nav-link active rounded-2 px-3 py-2" href="#">Estoque</a>
+                        <a class="nav-link active rounded-2 px-3 py-2 tab-link" href="#" data-tab="estoque">Estoque</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Movimentações</a>
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2 tab-link" href="#" data-tab="movimentacoes">Movimentações</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Ferramentas</a>
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2 tab-link" href="#" data-tab="ferramentas">Ferramentas</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Peças</a>
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2 tab-link" href="#" data-tab="pecas">Peças</a>
                     </li>
                 </ul>
 
-                <!-- Search + Filter -->
-                <div class="d-flex gap-2 mb-4 align-items-center">
-                    <div class="input-group flex-grow-1">
-                        <span class="input-group-text bg-body-tertiary border-secondary text-secondary">
-                            <i class="bi bi-search"></i>
-                        </span>
-                        <input type="text" class="form-control bg-body-tertiary border-secondary text-light" placeholder="Buscar itens...">
+                <!-- Tab: Estoque -->
+                <div id="tab-estoque">
+                    <!-- Search + Filter -->
+                    <div class="d-flex gap-2 mb-4 align-items-center">
+                        <div class="input-group flex-grow-1">
+                            <span class="input-group-text bg-body-tertiary border-secondary text-secondary">
+                                <i class="bi bi-search"></i>
+                            </span>
+                            <input type="text" id="searchInput" class="form-control bg-body-tertiary border-secondary text-light" placeholder="Buscar itens...">
+                        </div>
+                        <button class="btn btn-outline-secondary" type="button" id="btnFiltro" data-bs-toggle="collapse" data-bs-target="#filtroAvancado">
+                            <i class="bi bi-funnel"></i>
+                        </button>
+                        <select class="form-select bg-body-tertiary border-secondary text-light w-auto" id="categoryFilter">
+                            <option selected value="">Todas categorias</option>
+                            <option value="Sensor">Sensor</option>
+                            <option value="Ferramenta">Ferramenta</option>
+                            <option value="Peça">Peça</option>
+                        </select>
                     </div>
-                    <button class="btn btn-outline-secondary" type="button">
-                        <i class="bi bi-funnel"></i>
-                    </button>
-                    <select class="form-select bg-body-tertiary border-secondary text-light w-auto">
-                        <option selected>Todas categorias</option>
-                        <option>Sensor</option>
-                        <option>Ferramenta</option>
-                        <option>Peça</option>
-                    </select>
+
+                    <!-- Item List -->
+                    <div id="itemList" class="d-flex flex-column gap-3"></div>
                 </div>
 
-                <!-- Item List -->
-                <div class="d-flex flex-column gap-3">
-
-                    <!-- Item 1 -->
-                    <div class="card bg-body-tertiary border-secondary">
-                        <div class="card-body d-flex align-items-center py-3">
-                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
-                                <i class="bi bi-box-seam fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div>
-                                    <span class="fw-semibold text-white">Sensor de Vibração Industrial</span>
-                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
-                                </div>
-                                <small class="text-secondary">Almoxarifado A - Prateleira 1</small>
-                            </div>
-                            <div class="text-end me-3">
-                                <span class="fs-4 fw-bold text-white">8</span>
-                                <div class="text-secondary small">un</div>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
-                            </div>
+                <!-- Tab: Movimentações -->
+                <div id="tab-movimentacoes" class="d-none">
+                    <div id="movList" class="d-flex flex-column gap-3">
+                        <div class="text-center text-secondary py-5">
+                            <i class="bi bi-arrow-left-right fs-1 d-block mb-2"></i>
+                            Nenhuma movimentação registrada ainda.
                         </div>
                     </div>
-
-                    <!-- Item 2 -->
-                    <div class="card bg-body-tertiary border-secondary">
-                        <div class="card-body d-flex align-items-center py-3">
-                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
-                                <i class="bi bi-box-seam fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div>
-                                    <span class="fw-semibold text-white">Sensor de Temperatura PT100</span>
-                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
-                                </div>
-                                <small class="text-secondary">Almoxarifado A - Prateleira 2</small>
-                            </div>
-                            <div class="text-end me-3">
-                                <span class="fs-4 fw-bold text-white">12</span>
-                                <div class="text-secondary small">un</div>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Item 3 -->
-                    <div class="card bg-body-tertiary border-secondary">
-                        <div class="card-body d-flex align-items-center py-3">
-                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
-                                <i class="bi bi-box-seam fs-5"></i>
-                            </div>
-                            <div class="flex-grow-1 ms-3">
-                                <div>
-                                    <span class="fw-semibold text-white">Sensor de Umidade Solo</span>
-                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
-                                </div>
-                                <small class="text-secondary">Almoxarifado A - Prateleira 2</small>
-                            </div>
-                            <div class="text-end me-3">
-                                <span class="fs-4 fw-bold text-white">6</span>
-                                <div class="text-secondary small">un</div>
-                            </div>
-                            <div class="d-flex gap-1">
-                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
-                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
-                            </div>
-                        </div>
-                    </div>
-
                 </div>
+
+                <!-- Tab: Ferramentas -->
+                <div id="tab-ferramentas" class="d-none">
+                    <div class="text-center text-secondary py-5">
+                        <i class="bi bi-wrench fs-1 d-block mb-2"></i>
+                        Nenhuma ferramenta cadastrada.
+                    </div>
+                </div>
+
+                <!-- Tab: Peças -->
+                <div id="tab-pecas" class="d-none">
+                    <div class="text-center text-secondary py-5">
+                        <i class="bi bi-gear-wide-connected fs-1 d-block mb-2"></i>
+                        Nenhuma peça cadastrada.
+                    </div>
+                </div>
+
             </main>
+        </div>
+    </div>
 
+    <!-- Modal: Entrada -->
+    <div class="modal fade" id="modalEntrada" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-plus-circle text-success me-2"></i>Registrar Entrada</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEntrada">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Item</label>
+                            <select class="form-select bg-body-secondary border-secondary text-light" id="entradaItem" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Quantidade</label>
+                            <input type="number" class="form-control bg-body-secondary border-secondary text-light" id="entradaQtd" min="1" value="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Data</label>
+                            <input type="date" class="form-control bg-body-secondary border-secondary text-light" id="entradaData" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Observação</label>
+                            <textarea class="form-control bg-body-secondary border-secondary text-light" id="entradaObs" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" id="btnSalvarEntrada">Confirmar Entrada</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Saída -->
+    <div class="modal fade" id="modalSaida" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-dash-circle text-warning me-2"></i>Registrar Saída</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formSaida">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Item</label>
+                            <select class="form-select bg-body-secondary border-secondary text-light" id="saidaItem" required></select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Quantidade</label>
+                            <input type="number" class="form-control bg-body-secondary border-secondary text-light" id="saidaQtd" min="1" value="1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Data</label>
+                            <input type="date" class="form-control bg-body-secondary border-secondary text-light" id="saidaData" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Motivo</label>
+                            <select class="form-select bg-body-secondary border-secondary text-light" id="saidaMotivo" required>
+                                <option value="">Selecione...</option>
+                                <option>Manutenção</option>
+                                <option>Instalação</option>
+                                <option>Substituição</option>
+                                <option>Descarte</option>
+                                <option>Outro</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Observação</label>
+                            <textarea class="form-control bg-body-secondary border-secondary text-light" id="saidaObs" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning text-white" id="btnSalvarSaida">Confirmar Saída</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Novo Item -->
+    <div class="modal fade" id="modalNovoItem" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-plus me-2"></i>Novo Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formNovoItem">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Nome</label>
+                            <input type="text" class="form-control bg-body-secondary border-secondary text-light" id="novoNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Categoria</label>
+                            <select class="form-select bg-body-secondary border-secondary text-light" id="novoCategoria" required>
+                                <option value="">Selecione...</option>
+                                <option>Sensor</option>
+                                <option>Ferramenta</option>
+                                <option>Peça</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Localização</label>
+                            <input type="text" class="form-control bg-body-secondary border-secondary text-light" id="novoLocal" placeholder="Ex: Almoxarifado A - Prateleira 1" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Quantidade inicial</label>
+                            <input type="number" class="form-control bg-body-secondary border-secondary text-light" id="novoQtd" min="0" value="0" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnSalvarNovoItem">Salvar Item</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Item -->
+    <div class="modal fade" id="modalEditarItem" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-pencil me-2"></i>Editar Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formEditarItem">
+                        <input type="hidden" id="editarId">
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Nome</label>
+                            <input type="text" class="form-control bg-body-secondary border-secondary text-light" id="editarNome" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Categoria</label>
+                            <select class="form-select bg-body-secondary border-secondary text-light" id="editarCategoria" required>
+                                <option value="">Selecione...</option>
+                                <option>Sensor</option>
+                                <option>Ferramenta</option>
+                                <option>Peça</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Localização</label>
+                            <input type="text" class="form-control bg-body-secondary border-secondary text-light" id="editarLocal" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-secondary">Quantidade</label>
+                            <input type="number" class="form-control bg-body-secondary border-secondary text-light" id="editarQtd" min="0" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnSalvarEditar">Salvar Alterações</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Confirmar Exclusão -->
+    <div class="modal fade" id="modalExcluir" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-trash3 text-danger me-2"></i>Excluir Item</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-0">Deseja realmente excluir <strong id="excluirNome" class="text-white"></strong>?</p>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <input type="hidden" id="excluirId">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-danger" id="btnConfirmarExcluir">Excluir</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Solicitações Pendentes -->
+    <div class="modal fade" id="modalSolicitacoes" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-body-tertiary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title text-white"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Solicitações Pendentes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="solicitacoesBody">
+                    <div class="card bg-body-secondary border-secondary mb-3">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold text-white">Solicitação de saída - Sensor de Vibração Industrial</span>
+                                <div class="text-secondary small">Solicitado por: João Silva · 2 unidades · Motivo: Manutenção</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-success btn-aprovar">Aprovar</button>
+                                <button class="btn btn-sm btn-danger btn-rejeitar">Rejeitar</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card bg-body-secondary border-secondary mb-3">
+                        <div class="card-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold text-white">Solicitação de saída - Sensor de Temperatura PT100</span>
+                                <div class="text-secondary small">Solicitado por: Maria Souza · 3 unidades · Motivo: Instalação</div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-sm btn-success btn-aprovar">Aprovar</button>
+                                <button class="btn btn-sm btn-danger btn-rejeitar">Rejeitar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toastMsg" class="toast align-items-center border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body" id="toastBody"></div>
+                <button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
         </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Data
+        let nextId = 4;
+        let items = [
+            { id: 1, nome: 'Sensor de Vibração Industrial', categoria: 'Sensor', local: 'Almoxarifado A - Prateleira 1', qtd: 8 },
+            { id: 2, nome: 'Sensor de Temperatura PT100', categoria: 'Sensor', local: 'Almoxarifado A - Prateleira 2', qtd: 12 },
+            { id: 3, nome: 'Sensor de Umidade Solo', categoria: 'Sensor', local: 'Almoxarifado A - Prateleira 2', qtd: 6 }
+        ];
+        let movimentacoes = [];
+        let entradasMes = 1;
+        let saidasMes = 2;
+        let pendentes = 2;
+
+        function showToast(msg, type) {
+            const toast = document.getElementById('toastMsg');
+            const body = document.getElementById('toastBody');
+            toast.className = 'toast align-items-center border-0 text-bg-' + type;
+            body.textContent = msg;
+            new bootstrap.Toast(toast).show();
+        }
+
+        function updateCards() {
+            document.getElementById('cardTotal').textContent = items.length;
+            document.getElementById('cardPendentes').textContent = pendentes;
+            document.getElementById('cardEntradas').textContent = entradasMes;
+            document.getElementById('cardSaidas').textContent = saidasMes;
+            document.getElementById('alertCount').textContent = pendentes;
+            document.getElementById('alertPendentes').classList.toggle('d-none', pendentes === 0);
+        }
+
+        function renderItems() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const cat = document.getElementById('categoryFilter').value;
+            const list = document.getElementById('itemList');
+            const filtered = items.filter(function(item) {
+                const matchSearch = item.nome.toLowerCase().includes(search) || item.local.toLowerCase().includes(search);
+                const matchCat = !cat || item.categoria === cat;
+                return matchSearch && matchCat;
+            });
+
+            if (filtered.length === 0) {
+                list.innerHTML = '<div class="text-center text-secondary py-5"><i class="bi bi-inbox fs-1 d-block mb-2"></i>Nenhum item encontrado.</div>';
+                return;
+            }
+
+            list.innerHTML = filtered.map(function(item) {
+                return '<div class="card bg-body-tertiary border-secondary">' +
+                    '<div class="card-body d-flex align-items-center py-3">' +
+                        '<div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">' +
+                            '<i class="bi bi-box-seam fs-5"></i>' +
+                        '</div>' +
+                        '<div class="flex-grow-1 ms-3">' +
+                            '<div>' +
+                                '<span class="fw-semibold text-white">' + item.nome + '</span>' +
+                                '<span class="badge bg-primary bg-opacity-25 text-primary ms-2">' + item.categoria + '</span>' +
+                            '</div>' +
+                            '<small class="text-secondary">' + item.local + '</small>' +
+                        '</div>' +
+                        '<div class="text-end me-3">' +
+                            '<span class="fs-4 fw-bold text-white">' + item.qtd + '</span>' +
+                            '<div class="text-secondary small">un</div>' +
+                        '</div>' +
+                        '<div class="d-flex gap-1">' +
+                            '<button class="btn btn-sm text-secondary" title="Editar" onclick="editItem(' + item.id + ')"><i class="bi bi-pencil"></i></button>' +
+                            '<button class="btn btn-sm text-danger" title="Excluir" onclick="deleteItem(' + item.id + ')"><i class="bi bi-trash3"></i></button>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        function populateSelects() {
+            var opts = items.map(function(item) {
+                return '<option value="' + item.id + '">' + item.nome + ' (' + item.qtd + ' un)</option>';
+            }).join('');
+            document.getElementById('entradaItem').innerHTML = '<option value="">Selecione...</option>' + opts;
+            document.getElementById('saidaItem').innerHTML = '<option value="">Selecione...</option>' + opts;
+        }
+
+        function setTodayDate() {
+            var today = new Date().toISOString().split('T')[0];
+            document.getElementById('entradaData').value = today;
+            document.getElementById('saidaData').value = today;
+        }
+
+        function addMovimentacao(tipo, itemNome, qtd, obs) {
+            var now = new Date();
+            movimentacoes.unshift({
+                tipo: tipo,
+                item: itemNome,
+                qtd: qtd,
+                obs: obs || '',
+                data: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})
+            });
+            renderMovimentacoes();
+        }
+
+        function renderMovimentacoes() {
+            var container = document.getElementById('movList');
+            if (movimentacoes.length === 0) {
+                container.innerHTML = '<div class="text-center text-secondary py-5"><i class="bi bi-arrow-left-right fs-1 d-block mb-2"></i>Nenhuma movimentação registrada ainda.</div>';
+                return;
+            }
+            container.innerHTML = movimentacoes.map(function(m) {
+                var icon = m.tipo === 'entrada' ? 'bi-arrow-down-circle text-success' : 'bi-arrow-up-circle text-danger';
+                var label = m.tipo === 'entrada' ? 'Entrada' : 'Saída';
+                return '<div class="card bg-body-tertiary border-secondary">' +
+                    '<div class="card-body d-flex align-items-center py-3">' +
+                        '<div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center p-2">' +
+                            '<i class="bi ' + icon + ' fs-5"></i>' +
+                        '</div>' +
+                        '<div class="flex-grow-1 ms-3">' +
+                            '<div><span class="fw-semibold text-white">' + label + ' - ' + m.item + '</span></div>' +
+                            '<small class="text-secondary">' + m.data + (m.obs ? ' · ' + m.obs : '') + '</small>' +
+                        '</div>' +
+                        '<div class="text-end">' +
+                            '<span class="fs-4 fw-bold ' + (m.tipo === 'entrada' ? 'text-success' : 'text-danger') + '">' +
+                                (m.tipo === 'entrada' ? '+' : '-') + m.qtd +
+                            '</span>' +
+                            '<div class="text-secondary small">un</div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+        }
+
+        // Entrada
+        document.getElementById('btnSalvarEntrada').addEventListener('click', function() {
+            var itemId = parseInt(document.getElementById('entradaItem').value);
+            var qtd = parseInt(document.getElementById('entradaQtd').value);
+            if (!itemId || !qtd || qtd < 1) { showToast('Preencha todos os campos corretamente.', 'danger'); return; }
+            var item = items.find(function(i) { return i.id === itemId; });
+            if (!item) return;
+            item.qtd += qtd;
+            entradasMes++;
+            addMovimentacao('entrada', item.nome, qtd, document.getElementById('entradaObs').value);
+            updateCards();
+            renderItems();
+            populateSelects();
+            bootstrap.Modal.getInstance(document.getElementById('modalEntrada')).hide();
+            document.getElementById('formEntrada').reset();
+            showToast('Entrada de ' + qtd + ' un de "' + item.nome + '" registrada!', 'success');
+        });
+
+        // Saída
+        document.getElementById('btnSalvarSaida').addEventListener('click', function() {
+            var itemId = parseInt(document.getElementById('saidaItem').value);
+            var qtd = parseInt(document.getElementById('saidaQtd').value);
+            var motivo = document.getElementById('saidaMotivo').value;
+            if (!itemId || !qtd || qtd < 1 || !motivo) { showToast('Preencha todos os campos corretamente.', 'danger'); return; }
+            var item = items.find(function(i) { return i.id === itemId; });
+            if (!item) return;
+            if (qtd > item.qtd) { showToast('Quantidade maior que o estoque disponível (' + item.qtd + ' un).', 'danger'); return; }
+            item.qtd -= qtd;
+            saidasMes++;
+            addMovimentacao('saida', item.nome, qtd, motivo + (document.getElementById('saidaObs').value ? ' - ' + document.getElementById('saidaObs').value : ''));
+            updateCards();
+            renderItems();
+            populateSelects();
+            bootstrap.Modal.getInstance(document.getElementById('modalSaida')).hide();
+            document.getElementById('formSaida').reset();
+            showToast('Saída de ' + qtd + ' un de "' + item.nome + '" registrada!', 'warning');
+        });
+
+        // Novo Item
+        document.getElementById('btnSalvarNovoItem').addEventListener('click', function() {
+            var nome = document.getElementById('novoNome').value.trim();
+            var cat = document.getElementById('novoCategoria').value;
+            var local = document.getElementById('novoLocal').value.trim();
+            var qtd = parseInt(document.getElementById('novoQtd').value);
+            if (!nome || !cat || !local || isNaN(qtd)) { showToast('Preencha todos os campos corretamente.', 'danger'); return; }
+            items.push({ id: nextId++, nome: nome, categoria: cat, local: local, qtd: qtd });
+            updateCards();
+            renderItems();
+            populateSelects();
+            bootstrap.Modal.getInstance(document.getElementById('modalNovoItem')).hide();
+            document.getElementById('formNovoItem').reset();
+            showToast('Item "' + nome + '" adicionado ao estoque!', 'success');
+        });
+
+        // Edit
+        function editItem(id) {
+            var item = items.find(function(i) { return i.id === id; });
+            if (!item) return;
+            document.getElementById('editarId').value = id;
+            document.getElementById('editarNome').value = item.nome;
+            document.getElementById('editarCategoria').value = item.categoria;
+            document.getElementById('editarLocal').value = item.local;
+            document.getElementById('editarQtd').value = item.qtd;
+            new bootstrap.Modal(document.getElementById('modalEditarItem')).show();
+        }
+
+        document.getElementById('btnSalvarEditar').addEventListener('click', function() {
+            var id = parseInt(document.getElementById('editarId').value);
+            var item = items.find(function(i) { return i.id === id; });
+            if (!item) return;
+            var nome = document.getElementById('editarNome').value.trim();
+            var cat = document.getElementById('editarCategoria').value;
+            var local = document.getElementById('editarLocal').value.trim();
+            var qtd = parseInt(document.getElementById('editarQtd').value);
+            if (!nome || !cat || !local || isNaN(qtd)) { showToast('Preencha todos os campos corretamente.', 'danger'); return; }
+            item.nome = nome;
+            item.categoria = cat;
+            item.local = local;
+            item.qtd = qtd;
+            updateCards();
+            renderItems();
+            populateSelects();
+            bootstrap.Modal.getInstance(document.getElementById('modalEditarItem')).hide();
+            showToast('Item "' + nome + '" atualizado!', 'success');
+        });
+
+        // Delete
+        function deleteItem(id) {
+            var item = items.find(function(i) { return i.id === id; });
+            if (!item) return;
+            document.getElementById('excluirId').value = id;
+            document.getElementById('excluirNome').textContent = item.nome;
+            new bootstrap.Modal(document.getElementById('modalExcluir')).show();
+        }
+
+        document.getElementById('btnConfirmarExcluir').addEventListener('click', function() {
+            var id = parseInt(document.getElementById('excluirId').value);
+            var item = items.find(function(i) { return i.id === id; });
+            var nome = item ? item.nome : '';
+            items = items.filter(function(i) { return i.id !== id; });
+            updateCards();
+            renderItems();
+            populateSelects();
+            bootstrap.Modal.getInstance(document.getElementById('modalExcluir')).hide();
+            showToast('Item "' + nome + '" excluído!', 'danger');
+        });
+
+        // Search & Filter
+        document.getElementById('searchInput').addEventListener('input', renderItems);
+        document.getElementById('categoryFilter').addEventListener('change', renderItems);
+
+        // Tabs
+        document.querySelectorAll('.tab-link').forEach(function(tab) {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.tab-link').forEach(function(t) {
+                    t.classList.remove('active');
+                    t.classList.add('text-secondary');
+                });
+                this.classList.add('active');
+                this.classList.remove('text-secondary');
+                var target = this.getAttribute('data-tab');
+                document.querySelectorAll('[id^="tab-"]').forEach(function(panel) {
+                    panel.classList.add('d-none');
+                });
+                document.getElementById('tab-' + target).classList.remove('d-none');
+            });
+        });
+
+        // Solicitações - Aprovar/Rejeitar
+        document.getElementById('solicitacoesBody').addEventListener('click', function(e) {
+            var btn = e.target.closest('.btn-aprovar, .btn-rejeitar');
+            if (!btn) return;
+            var card = btn.closest('.card');
+            var isAprovar = btn.classList.contains('btn-aprovar');
+            card.remove();
+            pendentes--;
+            updateCards();
+            showToast(isAprovar ? 'Solicitação aprovada!' : 'Solicitação rejeitada.', isAprovar ? 'success' : 'danger');
+            if (pendentes === 0) {
+                document.getElementById('solicitacoesBody').innerHTML = '<div class="text-center text-secondary py-4"><i class="bi bi-check-circle fs-1 d-block mb-2 text-success"></i>Nenhuma solicitação pendente.</div>';
+            }
+        });
+
+        // Modal open hooks
+        document.getElementById('modalEntrada').addEventListener('show.bs.modal', function() { populateSelects(); setTodayDate(); });
+        document.getElementById('modalSaida').addEventListener('show.bs.modal', function() { populateSelects(); setTodayDate(); });
+
+        // Init
+        renderItems();
+        updateCards();
+    </script>
 </body>
 </html>
