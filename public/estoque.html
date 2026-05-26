@@ -4,575 +4,259 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GIE Dashboard - Controle de Estoque</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #0d1117;
-            color: #c9d1d9;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            min-height: 100vh;
-        }
-
-        /* Sidebar */
-        .sidebar {
-            width: 250px;
-            min-height: 100vh;
-            background-color: #161b22;
-            position: fixed;
-            top: 0;
-            left: 0;
-            z-index: 1000;
-            border-right: 1px solid #21262d;
-        }
-
-        .sidebar-header {
-            padding: 1rem 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid #21262d;
-        }
-
-        .sidebar-brand {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #f0f6fc;
-            text-decoration: none;
-        }
-
-        .sidebar .nav-link {
-            color: #8b949e;
-            padding: 0.7rem 1.25rem;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            border-radius: 0;
-            transition: background-color 0.15s, color 0.15s;
-        }
-
-        .sidebar .nav-link:hover {
-            color: #c9d1d9;
-            background-color: #1c2128;
-        }
-
-        .sidebar .nav-link.active {
-            color: #58a6ff;
-            background-color: rgba(56, 139, 253, 0.15);
-            border-left: 3px solid #58a6ff;
-        }
-
-        .sidebar .nav-link.active i {
-            color: #58a6ff;
-        }
-
-        .sidebar .nav-link i {
-            font-size: 1.1rem;
-            width: 1.5rem;
-            text-align: center;
-        }
-
-        /* Main Content */
-        .main-content {
-            margin-left: 250px;
-            padding: 1.5rem 2rem;
-            min-height: 100vh;
-        }
-
-        /* Summary Cards */
-        .summary-card {
-            background-color: #161b22;
-            border: 1px solid #21262d;
-            border-radius: 0.5rem;
-            padding: 1rem 1.25rem;
-            border-left-width: 4px;
-            border-left-style: solid;
-        }
-
-        .summary-card .card-label {
-            font-size: 0.8rem;
-            color: #8b949e;
-            margin-bottom: 0.25rem;
-        }
-
-        .summary-card .card-value {
-            font-size: 1.75rem;
-            font-weight: 700;
-            color: #f0f6fc;
-        }
-
-        .summary-card.card-blue { border-left-color: #58a6ff; }
-        .summary-card.card-orange { border-left-color: #d29922; }
-        .summary-card.card-green { border-left-color: #3fb950; }
-        .summary-card.card-red { border-left-color: #f85149; }
-
-        /* Alert Banner */
-        .alert-pending {
-            background-color: rgba(210, 153, 34, 0.12);
-            border: 1px solid rgba(210, 153, 34, 0.3);
-            border-radius: 0.5rem;
-            color: #d29922;
-        }
-
-        .alert-pending a {
-            color: #58a6ff;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-        .alert-pending a:hover {
-            text-decoration: underline;
-        }
-
-        /* Tabs */
-        .nav-tabs-custom {
-            border: none;
-            gap: 0.25rem;
-            background-color: #161b22;
-            border-radius: 0.5rem;
-            padding: 0.25rem;
-            display: inline-flex;
-        }
-
-        .nav-tabs-custom .nav-link {
-            border: none;
-            color: #8b949e;
-            padding: 0.5rem 1.25rem;
-            border-radius: 0.375rem;
-            font-size: 0.9rem;
-            background: transparent;
-        }
-
-        .nav-tabs-custom .nav-link:hover {
-            color: #c9d1d9;
-        }
-
-        .nav-tabs-custom .nav-link.active {
-            background-color: #1f6feb;
-            color: #fff;
-        }
-
-        /* Search Bar */
-        .search-bar {
-            background-color: #161b22;
-            border: 1px solid #21262d;
-            border-radius: 0.5rem;
-        }
-
-        .search-bar .form-control {
-            background-color: transparent;
-            border: none;
-            color: #c9d1d9;
-            box-shadow: none;
-        }
-
-        .search-bar .form-control::placeholder {
-            color: #484f58;
-        }
-
-        .search-bar .input-group-text {
-            background: transparent;
-            border: none;
-            color: #484f58;
-        }
-
-        .filter-btn {
-            background: transparent;
-            border: 1px solid #21262d;
-            color: #8b949e;
-            border-radius: 0.5rem;
-            padding: 0.5rem 0.75rem;
-        }
-
-        .filter-btn:hover {
-            color: #c9d1d9;
-            border-color: #30363d;
-        }
-
-        .category-select {
-            background-color: #161b22;
-            border: 1px solid #21262d;
-            color: #c9d1d9;
-            border-radius: 0.5rem;
-            padding: 0.5rem 1rem;
-            font-size: 0.9rem;
-        }
-
-        /* Item List */
-        .item-row {
-            background-color: #161b22;
-            border: 1px solid #21262d;
-            border-radius: 0.5rem;
-            padding: 0.85rem 1.25rem;
-            display: flex;
-            align-items: center;
-            transition: background-color 0.15s;
-        }
-
-        .item-row:hover {
-            background-color: #1c2128;
-        }
-
-        .item-icon {
-            width: 40px;
-            height: 40px;
-            background-color: #21262d;
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #8b949e;
-            font-size: 1.1rem;
-            flex-shrink: 0;
-        }
-
-        .item-info {
-            flex-grow: 1;
-            margin-left: 0.85rem;
-        }
-
-        .item-name {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: #f0f6fc;
-        }
-
-        .item-location {
-            font-size: 0.8rem;
-            color: #8b949e;
-        }
-
-        .item-badge {
-            background-color: rgba(56, 139, 253, 0.15);
-            color: #58a6ff;
-            font-size: 0.75rem;
-            padding: 0.15rem 0.5rem;
-            border-radius: 0.25rem;
-            font-weight: 500;
-            margin-left: 0.5rem;
-        }
-
-        .item-qty {
-            font-size: 1.4rem;
-            font-weight: 700;
-            color: #f0f6fc;
-            text-align: right;
-            min-width: 3rem;
-        }
-
-        .item-qty-unit {
-            font-size: 0.75rem;
-            color: #8b949e;
-            font-weight: 400;
-        }
-
-        .item-actions .btn {
-            padding: 0.35rem;
-            color: #8b949e;
-            background: transparent;
-            border: none;
-            font-size: 1.1rem;
-        }
-
-        .item-actions .btn:hover {
-            color: #c9d1d9;
-        }
-
-        .item-actions .btn-delete:hover {
-            color: #f85149;
-        }
-
-        /* Header action buttons */
-        .btn-entrada {
-            background-color: #238636;
-            border-color: #238636;
-            color: #fff;
-            border-radius: 2rem;
-            padding: 0.45rem 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .btn-entrada:hover {
-            background-color: #2ea043;
-            border-color: #2ea043;
-            color: #fff;
-        }
-
-        .btn-saida {
-            background-color: #d29922;
-            border-color: #d29922;
-            color: #fff;
-            border-radius: 2rem;
-            padding: 0.45rem 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .btn-saida:hover {
-            background-color: #e3b341;
-            border-color: #e3b341;
-            color: #fff;
-        }
-
-        .btn-novo-item {
-            background-color: #21262d;
-            border-color: #30363d;
-            color: #f0f6fc;
-            border-radius: 2rem;
-            padding: 0.45rem 1.25rem;
-            font-size: 0.9rem;
-            font-weight: 500;
-        }
-
-        .btn-novo-item:hover {
-            background-color: #30363d;
-            border-color: #484f58;
-            color: #f0f6fc;
-        }
-
-        .page-subtitle {
-            font-size: 0.9rem;
-            color: #8b949e;
-        }
-    </style>
 </head>
-<body>
+<body class="bg-dark text-light min-vh-100">
 
-    <!-- Sidebar -->
-    <nav class="sidebar d-flex flex-column">
-        <div class="sidebar-header">
-            <a href="#" class="sidebar-brand">GIE Dashboard</a>
-            <button class="btn btn-sm text-secondary border-0" type="button">
-                <i class="bi bi-list fs-5"></i>
-            </button>
-        </div>
-        <ul class="nav flex-column mt-2">
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-house-door"></i> Dashboard
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-bar-chart"></i> Monitoramento
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-tools"></i> Equipamentos
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-wifi"></i> Sensores
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-people"></i> Técnicos
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-clipboard-check"></i> Ordens de Serviço
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-journal-text"></i> Relatórios
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="#">
-                    <i class="bi bi-box-seam"></i> Estoque
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-person-lines-fill"></i> Usuários
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="#">
-                    <i class="bi bi-gear"></i> Configurações
-                </a>
-            </li>
-        </ul>
-    </nav>
+    <div class="container-fluid">
+        <div class="row">
 
-    <!-- Main Content -->
-    <div class="main-content">
-
-        <!-- Page Header -->
-        <div class="d-flex justify-content-between align-items-start mb-4">
-            <div>
-                <h3 class="fw-bold text-white mb-1">Controle de Estoque</h3>
-                <p class="page-subtitle mb-0">Gerencie entradas, saídas e aprovações de estoque</p>
-            </div>
-            <div class="d-flex gap-2">
-                <button class="btn btn-entrada">
-                    <i class="bi bi-plus-circle me-1"></i> Entrada
-                </button>
-                <button class="btn btn-saida">
-                    <i class="bi bi-dash-circle me-1"></i> Saída
-                </button>
-                <button class="btn btn-novo-item">
-                    <i class="bi bi-plus me-1"></i> Novo Item
-                </button>
-            </div>
-        </div>
-
-        <!-- Summary Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-lg-3 col-md-6">
-                <div class="summary-card card-blue">
-                    <div class="card-label">Itens em Estoque</div>
-                    <div class="card-value">8</div>
+            <!-- Sidebar -->
+            <nav class="col-2 bg-body-tertiary min-vh-100 border-end p-0 position-fixed top-0 start-0">
+                <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+                    <a href="#" class="fw-bold text-white text-decoration-none fs-5">GIE Dashboard</a>
+                    <button class="btn btn-sm text-secondary border-0">
+                        <i class="bi bi-list fs-5"></i>
+                    </button>
                 </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="summary-card card-orange">
-                    <div class="card-label">Pendentes</div>
-                    <div class="card-value" style="color: #d29922;">2</div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="summary-card card-green">
-                    <div class="card-label">Entradas (mês)</div>
-                    <div class="card-value" style="color: #3fb950;">1</div>
-                </div>
-            </div>
-            <div class="col-lg-3 col-md-6">
-                <div class="summary-card card-red">
-                    <div class="card-label">Saídas (mês)</div>
-                    <div class="card-value" style="color: #f85149;">2</div>
-                </div>
-            </div>
-        </div>
+                <ul class="nav flex-column mt-2">
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-house-door"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-bar-chart"></i> Monitoramento
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-tools"></i> Equipamentos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-wifi"></i> Sensores
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-people"></i> Técnicos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-clipboard-check"></i> Ordens de Serviço
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-journal-text"></i> Relatórios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active text-primary bg-primary bg-opacity-10 d-flex align-items-center gap-2 px-3 py-2 border-start border-primary border-3" href="#">
+                            <i class="bi bi-box-seam"></i> Estoque
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-person-lines-fill"></i> Usuários
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary d-flex align-items-center gap-2 px-3 py-2" href="#">
+                            <i class="bi bi-gear"></i> Configurações
+                        </a>
+                    </li>
+                </ul>
+            </nav>
 
-        <!-- Alert Banner -->
-        <div class="alert-pending d-flex justify-content-between align-items-center px-3 py-2 mb-4">
-            <div>
-                <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                2 solicitações aguardando aprovação
-            </div>
-            <a href="#">Ver solicitações</a>
-        </div>
+            <!-- Main Content -->
+            <main class="col offset-2 p-4">
 
-        <!-- Tabs -->
-        <div class="mb-4">
-            <ul class="nav nav-tabs-custom">
-                <li class="nav-item">
-                    <a class="nav-link active" href="#">Estoque</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Movimentações</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Ferramentas</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="#">Peças</a>
-                </li>
-            </ul>
-        </div>
-
-        <!-- Search + Filter -->
-        <div class="d-flex gap-2 mb-4 align-items-center">
-            <div class="search-bar flex-grow-1">
-                <div class="input-group">
-                    <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="text" class="form-control" placeholder="Buscar itens...">
-                </div>
-            </div>
-            <button class="filter-btn" type="button">
-                <i class="bi bi-funnel"></i>
-            </button>
-            <select class="form-select category-select" style="width: auto;">
-                <option selected>Todas categorias</option>
-                <option>Sensor</option>
-                <option>Ferramenta</option>
-                <option>Peça</option>
-            </select>
-        </div>
-
-        <!-- Item List -->
-        <div class="d-flex flex-column gap-3">
-
-            <!-- Item 1 -->
-            <div class="item-row">
-                <div class="item-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-                <div class="item-info">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-start mb-4">
                     <div>
-                        <span class="item-name">Sensor de Vibração Industrial</span>
-                        <span class="item-badge">Sensor</span>
+                        <h3 class="fw-bold text-white mb-1">Controle de Estoque</h3>
+                        <p class="text-secondary mb-0">Gerencie entradas, saídas e aprovações de estoque</p>
                     </div>
-                    <div class="item-location">Almoxarifado A - Prateleira 1</div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success rounded-pill px-3">
+                            <i class="bi bi-plus-circle me-1"></i> Entrada
+                        </button>
+                        <button class="btn btn-warning rounded-pill px-3 text-white">
+                            <i class="bi bi-dash-circle me-1"></i> Saída
+                        </button>
+                        <button class="btn btn-outline-secondary rounded-pill px-3">
+                            <i class="bi bi-plus me-1"></i> Novo Item
+                        </button>
+                    </div>
                 </div>
-                <div class="item-qty text-end me-3">
-                    8
-                    <div class="item-qty-unit">un</div>
-                </div>
-                <div class="item-actions d-flex gap-1">
-                    <button class="btn" title="Editar"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-delete" title="Excluir"><i class="bi bi-trash3"></i></button>
-                </div>
-            </div>
 
-            <!-- Item 2 -->
-            <div class="item-row">
-                <div class="item-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-                <div class="item-info">
-                    <div>
-                        <span class="item-name">Sensor de Temperatura PT100</span>
-                        <span class="item-badge">Sensor</span>
+                <!-- Summary Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-body-tertiary border-0 border-start border-primary border-4">
+                            <div class="card-body py-3">
+                                <small class="text-secondary">Itens em Estoque</small>
+                                <h2 class="fw-bold text-white mb-0">8</h2>
+                            </div>
+                        </div>
                     </div>
-                    <div class="item-location">Almoxarifado A - Prateleira 2</div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-body-tertiary border-0 border-start border-warning border-4">
+                            <div class="card-body py-3">
+                                <small class="text-secondary">Pendentes</small>
+                                <h2 class="fw-bold text-warning mb-0">2</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-body-tertiary border-0 border-start border-success border-4">
+                            <div class="card-body py-3">
+                                <small class="text-secondary">Entradas (mês)</small>
+                                <h2 class="fw-bold text-success mb-0">1</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <div class="card bg-body-tertiary border-0 border-start border-danger border-4">
+                            <div class="card-body py-3">
+                                <small class="text-secondary">Saídas (mês)</small>
+                                <h2 class="fw-bold text-danger mb-0">2</h2>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div class="item-qty text-end me-3">
-                    12
-                    <div class="item-qty-unit">un</div>
-                </div>
-                <div class="item-actions d-flex gap-1">
-                    <button class="btn" title="Editar"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-delete" title="Excluir"><i class="bi bi-trash3"></i></button>
-                </div>
-            </div>
 
-            <!-- Item 3 -->
-            <div class="item-row">
-                <div class="item-icon">
-                    <i class="bi bi-box-seam"></i>
-                </div>
-                <div class="item-info">
+                <!-- Alert Banner -->
+                <div class="alert alert-warning bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center mb-4">
                     <div>
-                        <span class="item-name">Sensor de Umidade Solo</span>
-                        <span class="item-badge">Sensor</span>
+                        <i class="bi bi-exclamation-triangle-fill me-2 text-warning"></i>
+                        <span class="text-warning">2 solicitações aguardando aprovação</span>
                     </div>
-                    <div class="item-location">Almoxarifado A - Prateleira 2</div>
+                    <a href="#" class="text-primary fw-semibold text-decoration-none">Ver solicitações</a>
                 </div>
-                <div class="item-qty text-end me-3">
-                    6
-                    <div class="item-qty-unit">un</div>
+
+                <!-- Tabs -->
+                <ul class="nav nav-pills bg-body-tertiary rounded-3 d-inline-flex p-1 mb-4">
+                    <li class="nav-item">
+                        <a class="nav-link active rounded-2 px-3 py-2" href="#">Estoque</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Movimentações</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Ferramentas</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-secondary rounded-2 px-3 py-2" href="#">Peças</a>
+                    </li>
+                </ul>
+
+                <!-- Search + Filter -->
+                <div class="d-flex gap-2 mb-4 align-items-center">
+                    <div class="input-group flex-grow-1">
+                        <span class="input-group-text bg-body-tertiary border-secondary text-secondary">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" class="form-control bg-body-tertiary border-secondary text-light" placeholder="Buscar itens...">
+                    </div>
+                    <button class="btn btn-outline-secondary" type="button">
+                        <i class="bi bi-funnel"></i>
+                    </button>
+                    <select class="form-select bg-body-tertiary border-secondary text-light w-auto">
+                        <option selected>Todas categorias</option>
+                        <option>Sensor</option>
+                        <option>Ferramenta</option>
+                        <option>Peça</option>
+                    </select>
                 </div>
-                <div class="item-actions d-flex gap-1">
-                    <button class="btn" title="Editar"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-delete" title="Excluir"><i class="bi bi-trash3"></i></button>
+
+                <!-- Item List -->
+                <div class="d-flex flex-column gap-3">
+
+                    <!-- Item 1 -->
+                    <div class="card bg-body-tertiary border-secondary">
+                        <div class="card-body d-flex align-items-center py-3">
+                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
+                                <i class="bi bi-box-seam fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div>
+                                    <span class="fw-semibold text-white">Sensor de Vibração Industrial</span>
+                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
+                                </div>
+                                <small class="text-secondary">Almoxarifado A - Prateleira 1</small>
+                            </div>
+                            <div class="text-end me-3">
+                                <span class="fs-4 fw-bold text-white">8</span>
+                                <div class="text-secondary small">un</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 2 -->
+                    <div class="card bg-body-tertiary border-secondary">
+                        <div class="card-body d-flex align-items-center py-3">
+                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
+                                <i class="bi bi-box-seam fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div>
+                                    <span class="fw-semibold text-white">Sensor de Temperatura PT100</span>
+                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
+                                </div>
+                                <small class="text-secondary">Almoxarifado A - Prateleira 2</small>
+                            </div>
+                            <div class="text-end me-3">
+                                <span class="fs-4 fw-bold text-white">12</span>
+                                <div class="text-secondary small">un</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Item 3 -->
+                    <div class="card bg-body-tertiary border-secondary">
+                        <div class="card-body d-flex align-items-center py-3">
+                            <div class="bg-body-secondary rounded-3 d-flex align-items-center justify-content-center text-secondary p-2">
+                                <i class="bi bi-box-seam fs-5"></i>
+                            </div>
+                            <div class="flex-grow-1 ms-3">
+                                <div>
+                                    <span class="fw-semibold text-white">Sensor de Umidade Solo</span>
+                                    <span class="badge bg-primary bg-opacity-25 text-primary ms-2">Sensor</span>
+                                </div>
+                                <small class="text-secondary">Almoxarifado A - Prateleira 2</small>
+                            </div>
+                            <div class="text-end me-3">
+                                <span class="fs-4 fw-bold text-white">6</span>
+                                <div class="text-secondary small">un</div>
+                            </div>
+                            <div class="d-flex gap-1">
+                                <button class="btn btn-sm text-secondary" title="Editar"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm text-danger" title="Excluir"><i class="bi bi-trash3"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
-            </div>
+            </main>
 
         </div>
     </div>
 
-    <!-- Bootstrap 5 JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
